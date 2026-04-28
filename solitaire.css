@@ -1,0 +1,1770 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+  color:#fff;
+  background:#06351f;
+  touch-action:none;
+  overscroll-behavior:none;
+}
+body.solitaire-max, body{
+  background:
+    radial-gradient(circle at 50% 0%, rgba(57,204,124,.28), transparent 30%),
+    radial-gradient(circle at 50% 30%, #137946 0%, #075833 48%, #03361f 100%);
+}
+button{
+  border:0;
+  border-radius:14px;
+  background:rgba(255,255,255,.15);
+  color:white;
+  font-weight:900;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);
+  touch-action:manipulation;
+}
+button:active{transform:scale(.97)}
+#app{
+  width:100vw;
+  max-width:430px;
+  height:100dvh;
+  margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 6px) 8px calc(env(safe-area-inset-bottom) + 6px);
+  display:grid;
+  grid-template-rows:40px 40px 1fr 28px;
+  gap:7px;
+  overflow:hidden;
+}
+
+/* HEADER: back | mode | stats */
+.top{
+  display:grid;
+  grid-template-columns:40px 78px 1fr;
+  align-items:center;
+  gap:7px;
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+}
+.homeBtn{
+  position:static!important;
+  width:38px!important;
+  height:38px!important;
+  border-radius:14px!important;
+  background:rgba(0,0,0,.22)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  color:#fff!important;
+  text-decoration:none!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  font-size:24px!important;
+  font-weight:1000!important;
+  line-height:1!important;
+  transform:none!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.18),0 6px 14px rgba(0,0,0,.25)!important;
+}
+.top > div:first-of-type{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  overflow:hidden;
+}
+.top b{display:none!important}
+#modeBadge{
+  margin:0!important;
+  background:linear-gradient(#ffe77a,#ffd25b)!important;
+  color:#111!important;
+  border-radius:999px!important;
+  padding:6px 13px!important;
+  font-size:13px!important;
+  font-weight:1000!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  box-shadow:0 3px 8px rgba(0,0,0,.22);
+}
+.stats{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:5px!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  font-size:18px!important;
+  font-weight:1000!important;
+  line-height:1!important;
+}
+.stats span{
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  min-width:0;
+}
+.stats span:first-child{
+  flex:0 1 auto;
+  overflow:hidden;
+}
+.stats b{
+  white-space:nowrap;
+}
+
+/* TOOLBAR */
+.toolbar{
+  display:grid;
+  grid-template-columns:1.06fr 1fr .52fr .52fr .82fr;
+  gap:6px;
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+}
+.toolbar button{
+  height:40px;
+  min-width:0;
+  padding:0 5px;
+  border-radius:15px;
+  font-size:13px;
+  line-height:1.05;
+  background:rgba(255,255,255,.14);
+  backdrop-filter:blur(10px);
+}
+
+/* BOARD */
+#board{
+  min-height:0;
+  overflow:hidden;
+  padding:0;
+  width:100%;
+}
+
+/* Exact sizing for iPhone widths */
+:root{
+  --cw: min(52px, calc((100vw - 28px) / 7));
+  --ch: calc(var(--cw) * 1.43);
+  --step: 32px;
+}
+
+/* Upper line: stock + waste + foundations */
+.upper{
+  display:grid;
+  grid-template-columns:var(--cw) calc(var(--cw) * 1.85) 1fr calc(var(--cw) * 4 + 15px);
+  gap:5px;
+  align-items:start;
+  width:100%;
+  min-width:0;
+  margin:0 0 6px 0;
+}
+.slot,.foundation,.pile{
+  border:1px dashed rgba(255,255,255,.34);
+  border-radius:10px;
+  background:rgba(0,0,0,.12);
+  position:relative;
+}
+.slot,.foundation{
+  height:var(--ch);
+  min-height:var(--ch);
+}
+.foundations{
+  display:grid;
+  grid-template-columns:repeat(4, var(--cw));
+  gap:5px;
+  justify-content:end;
+  min-width:0;
+}
+.foundation{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:rgba(255,255,255,.42);
+  font-weight:1000;
+  font-size:19px;
+}
+
+/* Tableau */
+.tableau{
+  display:grid;
+  grid-template-columns:repeat(7, var(--cw));
+  justify-content:space-between;
+  gap:0;
+  width:100%;
+  height:calc(100% - var(--ch) - 6px);
+  min-height:0;
+  margin:0;
+}
+.pile{
+  width:var(--cw);
+  min-width:var(--cw);
+  min-height:100%;
+  overflow:visible;
+}
+
+/* Cards */
+.card{
+  width:var(--cw)!important;
+  height:var(--ch)!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,#fff,#ececec);
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  color:#111;
+  box-shadow:0 7px 14px rgba(0,0,0,.34), inset 0 0 0 1px rgba(0,0,0,.05);
+  font-weight:900;
+  user-select:none;
+  touch-action:none;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.card:active{
+  transform:translateX(-50%) scale(1.04);
+  box-shadow:0 12px 22px rgba(0,0,0,.42), inset 0 0 0 1px rgba(0,0,0,.05);
+  z-index:50;
+}
+.card.red{color:#c7182f}
+.card.back{
+  background:linear-gradient(135deg,#164da9,#082865);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.20),0 7px 14px rgba(0,0,0,.34);
+}
+.card.back:after{
+  content:'✦';
+  position:absolute;
+  inset:8px;
+  border:2px solid rgba(255,255,255,.34);
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:24px;
+}
+.topv,.bot{
+  position:absolute;
+  font-size:13px;
+  line-height:12px;
+  text-align:center;
+}
+.topv{top:5px;left:6px}
+.bot{bottom:5px;right:6px;transform:rotate(180deg)}
+.mid{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+}
+.selected,.card.is-selected{outline:3px solid #ffd166;outline-offset:2px}
+.dragging{z-index:9999;pointer-events:none;transform:none!important}
+
+/* Waste: show up to 3 cards without clipping */
+.waste .card:nth-child(1){left:28px}
+.waste .card:nth-child(2){left:47px}
+.waste .card:nth-child(3){left:66px}
+
+/* Bottom */
+.bottom{
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  height:28px;
+  font-size:15px;
+  background:rgba(0,0,0,.13);
+  border-radius:999px;
+  backdrop-filter:blur(10px);
+  padding:0 8px;
+}
+
+/* Toast */
+#toast{
+  position:fixed;
+  left:50%;
+  bottom:calc(env(safe-area-inset-bottom) + 48px);
+  transform:translateX(-50%);
+  background:rgba(0,0,0,.72);
+  color:#fff;
+  padding:10px 14px;
+  border-radius:999px;
+  font-weight:800;
+  z-index:99999;
+  opacity:0;
+  pointer-events:none;
+  transition:.18s;
+}
+#toast.show{opacity:1}
+
+/* Modal minimal preserved */
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:10000;padding:16px}.modal.show{display:flex}.panel{width:min(440px,100%);background:#0a2d20;border:1px solid #ffffff26;border-radius:24px;padding:18px;box-shadow:0 20px 70px #000}.panel h2{margin:0 0 6px}.panel p{margin:0 0 12px;color:#d9fff0}.modes{display:grid;gap:8px}.mode{padding:12px;border-radius:18px;background:#ffffff12;text-align:left}.mode b{display:block;font-size:18px}.mode span{font-size:13px;color:#d9fff0}.wide{width:100%;margin-top:10px;background:#ffd166;color:#222}#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%) translateY(30px);background:#111;color:white;padding:10px 14px;border-radius:999px;opacity:0;transition:.2s;z-index:20000;font-weight:800;box-shadow:0 10px 30px #0008}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}@media(max-width:430px){.card{width:46px;height:67px;border-radius:9px}.slot,.foundation{height:67px}.upper{grid-template-columns:46px 82px 1fr 190px}.topv,.bot{font-size:11px;line-height:10px}.mid{font-size:25px}.tableau{gap:4px;height:calc(100dvh - 198px)}.toolbar button{padding:9px 7px;font-size:12px}.stats{gap:5px;font-size:12px}}
+
+
+/* V6.4 FINAL SOLITAIRE UI */
+.top{
+  position:relative;
+  padding-left:46px;
+  min-height:34px;
+}
+.homeBtn{
+  position:absolute;
+  left:0;
+  top:50%;
+  transform:translateY(-50%);
+  width:36px;
+  height:32px;
+  border-radius:12px;
+  background:rgba(0,0,0,.28);
+  border:1px solid rgba(255,255,255,.18);
+  color:#fff;
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  font-weight:1000;
+  line-height:1;
+  box-shadow:inset 0 1px rgba(255,255,255,.18), 0 4px 12px rgba(0,0,0,.22);
+}
+.homeBtn:active{
+  transform:translateY(-50%) scale(.96);
+}
+.toolbar{
+  grid-template-columns:1.1fr 1fr .62fr .62fr .9fr;
+}
+@media(max-width:430px){
+  .top{
+    padding-left:42px;
+  }
+  .homeBtn{
+    width:34px;
+    height:30px;
+    border-radius:11px;
+    font-size:20px;
+  }
+}
+
+
+/* V6.9 SOLITAIRE BIG CARDS */
+:root{
+  --card-w: clamp(48px, 12.6vw, 62px);
+  --card-h: calc(var(--card-w) * 1.42);
+  --card-step: clamp(28px, 7.2vw, 36px);
+}
+
+body{
+  overflow:hidden!important;
+}
+
+#app{
+  height:100dvh!important;
+  overflow:hidden!important;
+}
+
+.top{
+  min-height:42px!important;
+  padding-top:4px!important;
+  padding-bottom:2px!important;
+}
+
+.toolbar{
+  margin-top:4px!important;
+  margin-bottom:6px!important;
+  gap:8px!important;
+}
+
+.toolbar button{
+  min-height:44px!important;
+  border-radius:16px!important;
+}
+
+.board,
+#board,
+.game,
+.play,
+.table,
+main{
+  min-height:0;
+}
+
+.card,
+.playing-card,
+.s-card,
+.sol-card{
+  width:var(--card-w)!important;
+  height:var(--card-h)!important;
+  min-width:var(--card-w)!important;
+  min-height:var(--card-h)!important;
+  border-radius:10px!important;
+  font-size:clamp(17px, 4.5vw, 22px)!important;
+  box-shadow:0 7px 12px rgba(0,0,0,.38)!important;
+}
+
+.card .rank,
+.card .suit{
+  font-size:inherit!important;
+}
+
+.pile,
+.slot,
+.foundation,
+.stock,
+.waste{
+  width:var(--card-w)!important;
+  min-width:var(--card-w)!important;
+  min-height:var(--card-h)!important;
+  border-radius:12px!important;
+}
+
+.columns,
+.tableau,
+#tableau,
+#columns{
+  gap:5px!important;
+  align-items:start!important;
+}
+
+.column,
+.tableau-col,
+.col{
+  width:var(--card-w)!important;
+  min-width:var(--card-w)!important;
+}
+
+.column .card,
+.tableau-col .card,
+.col .card,
+.column .playing-card,
+.tableau-col .playing-card,
+.col .playing-card{
+  margin-top:calc(var(--card-step) - var(--card-h))!important;
+}
+
+.column .card:first-child,
+.tableau-col .card:first-child,
+.col .card:first-child,
+.column .playing-card:first-child,
+.tableau-col .playing-card:first-child,
+.col .playing-card:first-child{
+  margin-top:0!important;
+}
+
+.board,
+#board,
+.solitaire-board,
+.game-board{
+  height:calc(100dvh - 150px)!important;
+  min-height:calc(100dvh - 150px)!important;
+  padding-bottom:8px!important;
+}
+
+.footer,
+.bottom,
+.stats-bottom{
+  position:absolute!important;
+  bottom:calc(env(safe-area-inset-bottom) + 4px)!important;
+  left:10px!important;
+  right:10px!important;
+  pointer-events:none;
+}
+
+@media(max-width:430px){
+  :root{
+    --card-w: clamp(49px, 12.45vw, 58px);
+    --card-h: calc(var(--card-w) * 1.42);
+    --card-step: clamp(29px, 7.4vw, 35px);
+  }
+
+  .top b,
+  .title{
+    font-size:26px!important;
+  }
+
+  .stats{
+    font-size:18px!important;
+  }
+
+  .toolbar button{
+    font-size:16px!important;
+    min-height:42px!important;
+  }
+}
+
+@media(max-height:760px){
+  :root{
+    --card-w: clamp(45px, 11.9vw, 54px);
+    --card-h: calc(var(--card-w) * 1.42);
+    --card-step: clamp(26px, 6.8vw, 32px);
+  }
+
+  .toolbar button{
+    min-height:38px!important;
+    font-size:14px!important;
+  }
+
+  .board,
+  #board,
+  .solitaire-board,
+  .game-board{
+    height:calc(100dvh - 135px)!important;
+    min-height:calc(100dvh - 135px)!important;
+  }
+}
+
+
+/* V8 MAXIMUM PRO — SOLITAIRE APP-LIKE UI */
+html, body{
+  height:100%;
+  overflow:hidden!important;
+  overscroll-behavior:none;
+  touch-action:manipulation;
+}
+
+body.solitaire-max,
+body{
+  background:
+    radial-gradient(circle at 50% -8%, rgba(83,215,142,.35), transparent 22%),
+    radial-gradient(circle at 50% 28%, #137a49 0%, #075732 42%, #03351f 100%)!important;
+}
+
+#app, .app, main{
+  height:100dvh!important;
+  max-height:100dvh!important;
+  overflow:hidden!important;
+}
+
+/* верх как в iOS-приложении */
+.top{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-height:48px!important;
+  padding:calc(env(safe-area-inset-top) + 4px) 10px 2px 10px!important;
+  margin:0!important;
+}
+
+.top b{
+  font-size:clamp(30px, 8vw, 42px)!important;
+  line-height:1!important;
+  letter-spacing:-.04em!important;
+}
+
+#modeBadge, .badge{
+  font-size:clamp(14px, 3.4vw, 18px)!important;
+  padding:5px 11px!important;
+  border-radius:999px!important;
+  background:#ffd85d!important;
+  color:#10100a!important;
+  font-weight:1000!important;
+}
+
+.stats{
+  margin-left:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  font-size:clamp(22px, 6.7vw, 34px)!important;
+  font-weight:1000!important;
+  white-space:nowrap!important;
+}
+
+.homeBtn{
+  width:42px!important;
+  height:42px!important;
+  border-radius:15px!important;
+  background:rgba(0,0,0,.22)!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.18), 0 6px 14px rgba(0,0,0,.22)!important;
+}
+
+/* кнопки режима */
+.toolbar{
+  display:grid!important;
+  grid-template-columns:1.18fr 1.08fr .64fr .64fr .96fr!important;
+  gap:8px!important;
+  padding:5px 10px 8px!important;
+  margin:0!important;
+}
+
+.toolbar button{
+  min-height:46px!important;
+  border-radius:17px!important;
+  font-size:clamp(16px,4vw,21px)!important;
+  font-weight:1000!important;
+  background:rgba(255,255,255,.12)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  color:#fff!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.15), 0 4px 12px rgba(0,0,0,.12)!important;
+}
+
+/* размеры карт — крупнее и плотнее */
+:root{
+  --v8-card-w: clamp(52px, 12.9vw, 66px);
+  --v8-card-h: calc(var(--v8-card-w) * 1.42);
+  --v8-step: clamp(34px, 8.7vw, 45px);
+  --v8-gap: clamp(4px, 1vw, 7px);
+}
+
+/* распространённые классы карт/слотов в сборке */
+.card, .playing-card, .s-card, .sol-card, [class*="card"]{
+  border-radius:12px!important;
+}
+
+.card:not(.game-card):not(.hub-card),
+.playing-card,
+.s-card,
+.sol-card{
+  width:var(--v8-card-w)!important;
+  height:var(--v8-card-h)!important;
+  min-width:var(--v8-card-w)!important;
+  min-height:var(--v8-card-h)!important;
+  font-size:clamp(18px,4.6vw,24px)!important;
+  box-shadow:0 8px 14px rgba(0,0,0,.36)!important;
+}
+
+.card.back, .closed, .face-down{
+  background:linear-gradient(145deg,#184aa8,#082560)!important;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.20), inset 0 0 0 9px rgba(255,255,255,.08), 0 8px 14px rgba(0,0,0,.34)!important;
+}
+
+/* поле на весь экран */
+.board, #board, .game-board, .solitaire-board, .table, #table{
+  height:calc(100dvh - 142px - env(safe-area-inset-top))!important;
+  min-height:calc(100dvh - 142px - env(safe-area-inset-top))!important;
+  padding:6px 8px 34px!important;
+  overflow:hidden!important;
+}
+
+/* слоты/колонки */
+.pile, .slot, .foundation, .stock, .waste, [class*="pile"], [class*="slot"]{
+  width:var(--v8-card-w)!important;
+  min-width:var(--v8-card-w)!important;
+  min-height:var(--v8-card-h)!important;
+  border-radius:13px!important;
+}
+
+.columns, .tableau, #columns, #tableau, .cols{
+  display:grid!important;
+  grid-template-columns:repeat(7, var(--v8-card-w))!important;
+  justify-content:space-between!important;
+  gap:var(--v8-gap)!important;
+  align-items:start!important;
+}
+
+.column, .tableau-col, .col, [class*="column"]{
+  width:var(--v8-card-w)!important;
+  min-width:var(--v8-card-w)!important;
+}
+
+/* расстояние между картами в столбцах */
+.column .card, .tableau-col .card, .col .card,
+.column .playing-card, .tableau-col .playing-card, .col .playing-card,
+[class*="column"] .card{
+  margin-top:calc(var(--v8-step) - var(--v8-card-h))!important;
+}
+
+.column .card:first-child, .tableau-col .card:first-child, .col .card:first-child,
+.column .playing-card:first-child, .tableau-col .playing-card:first-child, .col .playing-card:first-child{
+  margin-top:0!important;
+}
+
+/* нижняя статистика не занимает полезное место */
+.footer, .bottom, .stats-bottom{
+  position:absolute!important;
+  left:14px!important;
+  right:14px!important;
+  bottom:calc(env(safe-area-inset-bottom) + 8px)!important;
+  height:28px!important;
+  border-radius:999px!important;
+  background:rgba(0,0,0,.10)!important;
+  backdrop-filter:blur(6px)!important;
+  pointer-events:none!important;
+  font-size:clamp(14px, 3.6vw, 18px)!important;
+}
+
+/* iPhone 12/13/14/15 */
+@media(max-width:430px){
+  :root{
+    --v8-card-w: clamp(53px, 12.8vw, 60px);
+    --v8-card-h: calc(var(--v8-card-w) * 1.42);
+    --v8-step: clamp(35px, 8.4vw, 40px);
+  }
+
+  .top{
+    min-height:50px!important;
+  }
+
+  .toolbar{
+    padding-top:6px!important;
+    padding-bottom:8px!important;
+  }
+
+  .toolbar button{
+    min-height:44px!important;
+  }
+}
+
+/* маленькие экраны по высоте */
+@media(max-height:760px){
+  :root{
+    --v8-card-w: clamp(48px, 12vw, 55px);
+    --v8-card-h: calc(var(--v8-card-w) * 1.42);
+    --v8-step: clamp(30px, 7.5vw, 35px);
+  }
+
+  .top b{font-size:30px!important}
+  .stats{font-size:24px!important}
+  .toolbar button{min-height:38px!important;font-size:14px!important}
+
+  .board, #board, .game-board, .solitaire-board, .table, #table{
+    height:calc(100dvh - 126px - env(safe-area-inset-top))!important;
+    min-height:calc(100dvh - 126px - env(safe-area-inset-top))!important;
+  }
+}
+
+
+/* V8.1 SOLITAIRE FIX — iPhone clean layout */
+html, body{
+  overflow:hidden!important;
+  width:100%!important;
+  max-width:100%!important;
+}
+
+body.solitaire-max,
+body{
+  padding:0!important;
+}
+
+#app, .app, main{
+  width:100vw!important;
+  max-width:430px!important;
+  margin:0 auto!important;
+  overflow:hidden!important;
+}
+
+/* верхняя строка: больше не наезжает */
+.top{
+  display:grid!important;
+  grid-template-columns:42px minmax(0,1fr) auto!important;
+  align-items:center!important;
+  column-gap:8px!important;
+  min-height:48px!important;
+  padding:calc(env(safe-area-inset-top) + 4px) 10px 2px 10px!important;
+}
+
+.homeBtn{
+  position:static!important;
+  transform:none!important;
+  width:40px!important;
+  height:40px!important;
+  border-radius:14px!important;
+  font-size:24px!important;
+  grid-column:1!important;
+}
+
+.top > div:first-of-type{
+  grid-column:2!important;
+  min-width:0!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  overflow:hidden!important;
+}
+
+.top b{
+  font-size:32px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  letter-spacing:-.03em!important;
+}
+
+#modeBadge, .badge{
+  font-size:14px!important;
+  padding:5px 10px!important;
+  flex:0 0 auto!important;
+}
+
+.stats{
+  grid-column:3!important;
+  margin-left:0!important;
+  font-size:22px!important;
+  gap:5px!important;
+  max-width:150px!important;
+  overflow:hidden!important;
+  justify-content:flex-end!important;
+}
+
+/* кнопки меньше и ровнее */
+.toolbar{
+  display:grid!important;
+  grid-template-columns:1.15fr 1fr .58fr .58fr .85fr!important;
+  gap:7px!important;
+  padding:5px 10px 8px!important;
+  margin:0!important;
+}
+
+.toolbar button{
+  min-height:40px!important;
+  height:40px!important;
+  border-radius:15px!important;
+  font-size:15px!important;
+  line-height:1.05!important;
+  padding:0 6px!important;
+}
+
+/* главный фикс: карты ровно помещаются в 7 колонок */
+:root{
+  --v8-card-w: min(48px, calc((100vw - 28px) / 7));
+  --v8-card-h: calc(var(--v8-card-w) * 1.42);
+  --v8-step: 31px;
+  --v8-gap: 3px;
+}
+
+.card:not(.game-card):not(.hub-card),
+.playing-card,
+.s-card,
+.sol-card{
+  width:var(--v8-card-w)!important;
+  height:var(--v8-card-h)!important;
+  min-width:var(--v8-card-w)!important;
+  min-height:var(--v8-card-h)!important;
+  font-size:18px!important;
+  border-radius:9px!important;
+}
+
+.pile, .slot, .foundation, .stock, .waste,
+[class*="pile"], [class*="slot"]{
+  width:var(--v8-card-w)!important;
+  min-width:var(--v8-card-w)!important;
+  min-height:var(--v8-card-h)!important;
+  border-radius:10px!important;
+}
+
+/* поле и колонки по ширине экрана */
+.board, #board, .game-board, .solitaire-board, .table, #table{
+  width:100%!important;
+  max-width:100%!important;
+  height:calc(100dvh - 138px - env(safe-area-inset-top))!important;
+  min-height:calc(100dvh - 138px - env(safe-area-inset-top))!important;
+  padding:5px 10px 34px!important;
+  overflow:hidden!important;
+}
+
+.columns, .tableau, #columns, #tableau, .cols{
+  display:grid!important;
+  grid-template-columns:repeat(7, var(--v8-card-w))!important;
+  justify-content:space-between!important;
+  gap:0!important;
+  width:100%!important;
+  max-width:100%!important;
+}
+
+.column, .tableau-col, .col, [class*="column"]{
+  width:var(--v8-card-w)!important;
+  min-width:var(--v8-card-w)!important;
+  max-width:var(--v8-card-w)!important;
+}
+
+/* расстояние между картами в столбцах */
+.column .card, .tableau-col .card, .col .card,
+.column .playing-card, .tableau-col .playing-card, .col .playing-card,
+[class*="column"] .card{
+  margin-top:calc(var(--v8-step) - var(--v8-card-h))!important;
+}
+
+.column .card:first-child, .tableau-col .card:first-child, .col .card:first-child,
+.column .playing-card:first-child, .tableau-col .playing-card:first-child, .col .playing-card:first-child{
+  margin-top:0!important;
+}
+
+.footer, .bottom, .stats-bottom{
+  left:14px!important;
+  right:14px!important;
+  bottom:calc(env(safe-area-inset-bottom) + 8px)!important;
+  height:26px!important;
+  font-size:15px!important;
+}
+
+/* iPhone ширина 390–430 */
+@media(max-width:430px){
+  #app, .app, main{
+    max-width:100vw!important;
+  }
+
+  .top{
+    grid-template-columns:42px minmax(0,1fr) auto!important;
+  }
+
+  .top b{
+    font-size:31px!important;
+  }
+
+  .stats{
+    font-size:21px!important;
+    max-width:138px!important;
+  }
+
+  .toolbar button{
+    font-size:14px!important;
+    height:39px!important;
+    min-height:39px!important;
+  }
+
+  :root{
+    --v8-card-w: min(47px, calc((100vw - 27px) / 7));
+    --v8-card-h: calc(var(--v8-card-w) * 1.42);
+    --v8-step: 30px;
+  }
+}
+
+/* маленькая высота */
+@media(max-height:760px){
+  .top b{font-size:28px!important}
+  .stats{font-size:19px!important}
+  .toolbar button{height:36px!important;min-height:36px!important;font-size:13px!important}
+
+  :root{
+    --v8-card-w: min(45px, calc((100vw - 27px) / 7));
+    --v8-card-h: calc(var(--v8-card-w) * 1.42);
+    --v8-step: 27px;
+  }
+
+  .board, #board, .game-board, .solitaire-board, .table, #table{
+    height:calc(100dvh - 124px - env(safe-area-inset-top))!important;
+    min-height:calc(100dvh - 124px - env(safe-area-inset-top))!important;
+  }
+}
+
+
+/* =========================================================
+   V8.2 iOS APP STORE STYLE — FINAL SOLITAIRE HEADER + SCALE
+   ========================================================= */
+
+/* вся страница как standalone iOS-app */
+html, body{
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  overflow:hidden!important;
+  background:#073c24!important;
+  overscroll-behavior:none!important;
+}
+
+body{
+  padding:0!important;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+#app, .app, main{
+  width:100vw!important;
+  max-width:430px!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  margin:0 auto!important;
+  overflow:hidden!important;
+  background:
+    radial-gradient(circle at 50% 8%, rgba(80, 220, 145, .25), transparent 26%),
+    radial-gradient(circle at 50% 42%, #117145 0%, #075631 44%, #04351f 100%)!important;
+}
+
+/* ===== iOS HEADER: 3 safe zones, no overlap ===== */
+.top{
+  display:grid!important;
+  grid-template-columns:44px minmax(0, 1fr) minmax(116px, auto)!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-height:52px!important;
+  padding:calc(env(safe-area-inset-top) + 5px) 10px 4px 10px!important;
+  margin:0!important;
+  width:100%!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+}
+
+/* кнопка назад слева */
+.homeBtn{
+  position:static!important;
+  grid-column:1!important;
+  transform:none!important;
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  border-radius:16px!important;
+  background:rgba(0,0,0,.20)!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.18), 0 8px 18px rgba(0,0,0,.22)!important;
+  font-size:25px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+
+/* центр: название + режим */
+.top > div:first-of-type{
+  grid-column:2!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  min-width:0!important;
+  overflow:hidden!important;
+}
+
+/* название не имеет права залезать на таймер */
+.top b{
+  font-size:clamp(25px, 7.2vw, 32px)!important;
+  line-height:.95!important;
+  letter-spacing:-.045em!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  min-width:0!important;
+}
+
+/* бейдж Normal — маленький iOS pill */
+#modeBadge, .badge{
+  flex:0 0 auto!important;
+  font-size:13px!important;
+  line-height:1!important;
+  padding:5px 10px!important;
+  border-radius:999px!important;
+  background:linear-gradient(180deg,#ffe472,#ffd153)!important;
+  color:#111!important;
+  font-weight:1000!important;
+  box-shadow:0 2px 6px rgba(0,0,0,.20)!important;
+}
+
+/* правая статистика */
+.stats{
+  grid-column:3!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:5px!important;
+  min-width:116px!important;
+  max-width:138px!important;
+  overflow:hidden!important;
+  margin:0!important;
+  font-size:clamp(18px, 5.4vw, 24px)!important;
+  font-weight:1000!important;
+  white-space:nowrap!important;
+}
+
+.stats span,
+.stats b{
+  white-space:nowrap!important;
+}
+
+/* ===== iOS ACTION BAR ===== */
+.toolbar{
+  display:grid!important;
+  grid-template-columns:1.18fr 1fr .58fr .58fr .86fr!important;
+  gap:7px!important;
+  padding:5px 10px 8px 10px!important;
+  margin:0!important;
+  width:100%!important;
+  max-width:100%!important;
+}
+
+.toolbar button{
+  height:42px!important;
+  min-height:42px!important;
+  border-radius:17px!important;
+  padding:0 6px!important;
+  background:rgba(255,255,255,.13)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  color:#fff!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.16), 0 5px 13px rgba(0,0,0,.14)!important;
+  font-size:14px!important;
+  line-height:1.05!important;
+  font-weight:1000!important;
+  backdrop-filter:blur(12px)!important;
+}
+
+/* ===== Cards: больше, но без выезда за экран ===== */
+:root{
+  --ios-side-pad: 10px;
+  --ios-card-w: min(50px, calc((100vw - 28px) / 7));
+  --ios-card-h: calc(var(--ios-card-w) * 1.43);
+  --ios-step: 32px;
+}
+
+/* игровая область */
+.board, #board, .game-board, .solitaire-board, .table, #table{
+  width:100%!important;
+  max-width:100%!important;
+  height:calc(100dvh - 140px - env(safe-area-inset-top))!important;
+  min-height:calc(100dvh - 140px - env(safe-area-inset-top))!important;
+  padding:6px var(--ios-side-pad) 42px var(--ios-side-pad)!important;
+  overflow:hidden!important;
+}
+
+/* карты */
+.card:not(.game-card):not(.hub-card),
+.playing-card,
+.s-card,
+.sol-card{
+  width:var(--ios-card-w)!important;
+  height:var(--ios-card-h)!important;
+  min-width:var(--ios-card-w)!important;
+  min-height:var(--ios-card-h)!important;
+  border-radius:10px!important;
+  font-size:clamp(17px, 4.4vw, 21px)!important;
+  box-shadow:0 8px 15px rgba(0,0,0,.36)!important;
+}
+
+/* рубашка */
+.card.back, .closed, .face-down{
+  border-radius:10px!important;
+  background:linear-gradient(145deg,#174fae,#082965)!important;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.22), inset 0 0 0 9px rgba(255,255,255,.08), 0 8px 15px rgba(0,0,0,.34)!important;
+}
+
+/* все слоты под размер карт */
+.pile, .slot, .foundation, .stock, .waste,
+[class*="pile"], [class*="slot"]{
+  width:var(--ios-card-w)!important;
+  min-width:var(--ios-card-w)!important;
+  min-height:var(--ios-card-h)!important;
+  border-radius:11px!important;
+}
+
+/* 7 колонок всегда влезают */
+.columns, .tableau, #columns, #tableau, .cols{
+  display:grid!important;
+  grid-template-columns:repeat(7, var(--ios-card-w))!important;
+  justify-content:space-between!important;
+  gap:0!important;
+  width:100%!important;
+  max-width:100%!important;
+  align-items:start!important;
+}
+
+.column, .tableau-col, .col, [class*="column"]{
+  width:var(--ios-card-w)!important;
+  min-width:var(--ios-card-w)!important;
+  max-width:var(--ios-card-w)!important;
+}
+
+/* столбцы уходят вниз как в приложении */
+.column .card, .tableau-col .card, .col .card,
+.column .playing-card, .tableau-col .playing-card, .col .playing-card,
+[class*="column"] .card{
+  margin-top:calc(var(--ios-step) - var(--ios-card-h))!important;
+}
+
+.column .card:first-child, .tableau-col .card:first-child, .col .card:first-child,
+.column .playing-card:first-child, .tableau-col .playing-card:first-child, .col .playing-card:first-child{
+  margin-top:0!important;
+}
+
+/* низ как лёгкая iOS-панель */
+.footer, .bottom, .stats-bottom{
+  position:absolute!important;
+  left:14px!important;
+  right:14px!important;
+  bottom:calc(env(safe-area-inset-bottom) + 10px)!important;
+  height:28px!important;
+  border-radius:999px!important;
+  background:rgba(0,0,0,.10)!important;
+  backdrop-filter:blur(10px)!important;
+  pointer-events:none!important;
+  font-size:15px!important;
+}
+
+/* iPhone 12/13/14/15 */
+@media(max-width:430px){
+  .top{
+    grid-template-columns:42px minmax(0, 1fr) minmax(112px, auto)!important;
+    gap:7px!important;
+    padding-left:9px!important;
+    padding-right:9px!important;
+  }
+
+  .homeBtn{
+    width:40px!important;
+    height:40px!important;
+    min-width:40px!important;
+  }
+
+  .top b{
+    font-size:29px!important;
+  }
+
+  #modeBadge, .badge{
+    font-size:12px!important;
+    padding:5px 9px!important;
+  }
+
+  .stats{
+    min-width:112px!important;
+    max-width:128px!important;
+    font-size:20px!important;
+    gap:4px!important;
+  }
+
+  .toolbar{
+    grid-template-columns:1.15fr 1fr .58fr .58fr .85fr!important;
+    gap:6px!important;
+    padding-left:9px!important;
+    padding-right:9px!important;
+  }
+
+  .toolbar button{
+    height:40px!important;
+    min-height:40px!important;
+    border-radius:16px!important;
+    font-size:13px!important;
+  }
+
+  :root{
+    --ios-side-pad: 9px;
+    --ios-card-w: min(49px, calc((100vw - 27px) / 7));
+    --ios-card-h: calc(var(--ios-card-w) * 1.43);
+    --ios-step: 31px;
+  }
+}
+
+/* маленькие экраны по высоте */
+@media(max-height:760px){
+  .top{
+    min-height:46px!important;
+    padding-top:calc(env(safe-area-inset-top) + 3px)!important;
+  }
+
+  .top b{
+    font-size:26px!important;
+  }
+
+  .stats{
+    font-size:18px!important;
+    max-width:118px!important;
+  }
+
+  .toolbar{
+    padding-top:4px!important;
+    padding-bottom:6px!important;
+  }
+
+  .toolbar button{
+    height:36px!important;
+    min-height:36px!important;
+    font-size:12px!important;
+  }
+
+  :root{
+    --ios-card-w: min(45px, calc((100vw - 27px) / 7));
+    --ios-card-h: calc(var(--ios-card-w) * 1.43);
+    --ios-step: 27px;
+  }
+
+  .board, #board, .game-board, .solitaire-board, .table, #table{
+    height:calc(100dvh - 124px - env(safe-area-inset-top))!important;
+    min-height:calc(100dvh - 124px - env(safe-area-inset-top))!important;
+  }
+}
+
+
+/* =========================================================
+   V8.3 FULL iOS UI — clean compact Solitaire header
+   ========================================================= */
+
+/* Убираем название "Косынка" внутри игры */
+.top b{
+  display:none!important;
+}
+
+/* Шапка: назад | режим | статистика */
+.top{
+  grid-template-columns:44px minmax(82px, 1fr) minmax(165px, auto)!important;
+  gap:8px!important;
+}
+
+/* центр — только режим */
+.top > div:first-of-type{
+  justify-content:center!important;
+  overflow:visible!important;
+}
+
+/* режим как iOS pill */
+#modeBadge, .badge{
+  font-size:15px!important;
+  padding:7px 14px!important;
+  border-radius:999px!important;
+}
+
+/* время и очки теперь имеют место */
+.stats{
+  min-width:165px!important;
+  max-width:190px!important;
+  font-size:23px!important;
+  gap:6px!important;
+  overflow:visible!important;
+}
+
+/* iOS кнопка назад */
+.homeBtn{
+  width:42px!important;
+  height:42px!important;
+  border-radius:16px!important;
+}
+
+/* кнопки под шапкой немного компактнее */
+.toolbar{
+  grid-template-columns:1.05fr 1fr .55fr .55fr .82fr!important;
+  gap:7px!important;
+  padding-top:6px!important;
+}
+
+.toolbar button{
+  height:40px!important;
+  min-height:40px!important;
+  font-size:14px!important;
+}
+
+/* чуть больше игрового поля */
+.board, #board, .game-board, .solitaire-board, .table, #table{
+  height:calc(100dvh - 128px - env(safe-area-inset-top))!important;
+  min-height:calc(100dvh - 128px - env(safe-area-inset-top))!important;
+}
+
+/* карты: аккуратно крупные, но 7 колонок всегда помещаются */
+:root{
+  --ios-card-w: min(50px, calc((100vw - 28px) / 7));
+  --ios-card-h: calc(var(--ios-card-w) * 1.43);
+  --ios-step: 32px;
+}
+
+@media(max-width:430px){
+  .top{
+    grid-template-columns:42px minmax(76px, 1fr) minmax(158px, auto)!important;
+    gap:7px!important;
+  }
+
+  #modeBadge, .badge{
+    font-size:14px!important;
+    padding:6px 12px!important;
+  }
+
+  .stats{
+    min-width:158px!important;
+    max-width:178px!important;
+    font-size:21px!important;
+    gap:5px!important;
+  }
+
+  .toolbar button{
+    height:39px!important;
+    min-height:39px!important;
+    font-size:13px!important;
+  }
+
+  .board, #board, .game-board, .solitaire-board, .table, #table{
+    height:calc(100dvh - 126px - env(safe-area-inset-top))!important;
+    min-height:calc(100dvh - 126px - env(safe-area-inset-top))!important;
+  }
+}
+
+@media(max-height:760px){
+  .top{
+    grid-template-columns:40px minmax(70px, 1fr) minmax(145px, auto)!important;
+  }
+
+  .homeBtn{
+    width:38px!important;
+    height:38px!important;
+  }
+
+  #modeBadge, .badge{
+    font-size:12px!important;
+    padding:5px 10px!important;
+  }
+
+  .stats{
+    min-width:145px!important;
+    max-width:160px!important;
+    font-size:18px!important;
+  }
+
+  .toolbar button{
+    height:36px!important;
+    min-height:36px!important;
+    font-size:12px!important;
+  }
+
+  .board, #board, .game-board, .solitaire-board, .table, #table{
+    height:calc(100dvh - 114px - env(safe-area-inset-top))!important;
+    min-height:calc(100dvh - 114px - env(safe-area-inset-top))!important;
+  }
+}
+
+
+/* =========================================================
+   V8.4 NEXT LEVEL — final iPhone Solitaire geometry
+   ========================================================= */
+
+/* общий экран без горизонтального сдвига */
+html, body{
+  overflow:hidden!important;
+  width:100%!important;
+  max-width:100%!important;
+  touch-action:manipulation;
+}
+
+/* ШАПКА: назад | режим | таймер/очки */
+.top{
+  display:grid!important;
+  grid-template-columns:42px auto minmax(130px,1fr)!important;
+  align-items:center!important;
+  gap:6px!important;
+  min-height:42px!important;
+  padding:calc(env(safe-area-inset-top) + 4px) 8px 2px 8px!important;
+  margin:0!important;
+  width:100%!important;
+  overflow:visible!important;
+}
+
+.homeBtn{
+  position:static!important;
+  grid-column:1!important;
+  transform:none!important;
+  width:38px!important;
+  height:38px!important;
+  min-width:38px!important;
+  border-radius:14px!important;
+  font-size:22px!important;
+}
+
+.top > div:first-of-type{
+  grid-column:2!important;
+  display:flex!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  min-width:0!important;
+  overflow:visible!important;
+}
+
+/* название скрыто окончательно */
+.top b{
+  display:none!important;
+}
+
+/* режим компактный */
+#modeBadge, .badge{
+  font-size:13px!important;
+  line-height:1!important;
+  padding:6px 13px!important;
+  border-radius:999px!important;
+  background:linear-gradient(#ffe778,#ffd45a)!important;
+  color:#111!important;
+  font-weight:1000!important;
+  box-shadow:0 3px 8px rgba(0,0,0,.22)!important;
+}
+
+/* правый блок не должен обрезаться */
+.stats{
+  grid-column:3!important;
+  justify-self:end!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:4px!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  overflow:visible!important;
+  margin:0!important;
+  font-size:19px!important;
+  font-weight:1000!important;
+  white-space:nowrap!important;
+}
+
+/* верхние кнопки */
+.toolbar{
+  display:grid!important;
+  grid-template-columns:1.05fr 1fr .52fr .52fr .82fr!important;
+  gap:6px!important;
+  padding:5px 8px 5px 8px!important;
+  margin:0!important;
+  width:100%!important;
+}
+
+.toolbar button{
+  height:36px!important;
+  min-height:36px!important;
+  border-radius:15px!important;
+  font-size:12px!important;
+  font-weight:1000!important;
+  padding:0 4px!important;
+  background:rgba(255,255,255,.14)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.16),0 5px 13px rgba(0,0,0,.13)!important;
+}
+
+/* поле выше и больше */
+.board, #board, .game-board, .solitaire-board, .table, #table{
+  width:100%!important;
+  max-width:100%!important;
+  height:calc(100dvh - 98px - env(safe-area-inset-top))!important;
+  min-height:calc(100dvh - 98px - env(safe-area-inset-top))!important;
+  padding:0 8px 36px 8px!important;
+  margin-top:-4px!important;
+  overflow:hidden!important;
+}
+
+/* карты: максимум по ширине без вылета */
+:root{
+  --ios-card-w: min(51px, calc((100vw - 25px) / 7));
+  --ios-card-h: calc(var(--ios-card-w) * 1.43);
+  --ios-step: 34px;
+}
+
+/* все карты */
+.card:not(.game-card):not(.hub-card),
+.playing-card,
+.s-card,
+.sol-card{
+  width:var(--ios-card-w)!important;
+  height:var(--ios-card-h)!important;
+  min-width:var(--ios-card-w)!important;
+  min-height:var(--ios-card-h)!important;
+  border-radius:10px!important;
+  font-size:18px!important;
+  box-shadow:0 8px 15px rgba(0,0,0,.36)!important;
+  transition:transform .12s ease, box-shadow .12s ease!important;
+}
+
+.card:not(.game-card):not(.hub-card):active,
+.playing-card:active,
+.s-card:active,
+.sol-card:active{
+  transform:scale(1.045)!important;
+  box-shadow:0 14px 24px rgba(0,0,0,.42)!important;
+  z-index:999!important;
+}
+
+/* рубашка */
+.card.back, .closed, .face-down{
+  background:linear-gradient(145deg,#1550ae,#082964)!important;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.22), inset 0 0 0 9px rgba(255,255,255,.08), 0 8px 15px rgba(0,0,0,.34)!important;
+}
+
+/* слоты */
+.pile, .slot, .foundation, .stock, .waste,
+[class*="pile"], [class*="slot"]{
+  width:var(--ios-card-w)!important;
+  min-width:var(--ios-card-w)!important;
+  min-height:var(--ios-card-h)!important;
+  border-radius:11px!important;
+}
+
+/* верхние слоты ближе к шапке */
+.foundation, .foundations{
+  margin-top:-6px!important;
+}
+
+/* 7 колонок без вылета */
+.columns, .tableau, #columns, #tableau, .cols{
+  display:grid!important;
+  grid-template-columns:repeat(7, var(--ios-card-w))!important;
+  justify-content:space-between!important;
+  gap:0!important;
+  width:100%!important;
+  max-width:100%!important;
+  align-items:start!important;
+  margin-top:-5px!important;
+}
+
+.column, .tableau-col, .col, [class*="column"]{
+  width:var(--ios-card-w)!important;
+  min-width:var(--ios-card-w)!important;
+  max-width:var(--ios-card-w)!important;
+}
+
+/* карты уходят вниз как в настоящей косынке */
+.column .card, .tableau-col .card, .col .card,
+.column .playing-card, .tableau-col .playing-card, .col .playing-card,
+[class*="column"] .card{
+  margin-top:calc(var(--ios-step) - var(--ios-card-h))!important;
+}
+
+.column .card:first-child, .tableau-col .card:first-child, .col .card:first-child,
+.column .playing-card:first-child, .tableau-col .playing-card:first-child, .col .playing-card:first-child{
+  margin-top:0!important;
+}
+
+/* нижняя статистика как iOS pill */
+.footer, .bottom, .stats-bottom{
+  position:absolute!important;
+  left:12px!important;
+  right:12px!important;
+  bottom:calc(env(safe-area-inset-bottom) + 8px)!important;
+  height:28px!important;
+  border-radius:999px!important;
+  background:rgba(0,0,0,.12)!important;
+  backdrop-filter:blur(10px)!important;
+  pointer-events:none!important;
+  font-size:15px!important;
+}
+
+/* подсветка возможного хода/выбранной карты, если JS добавит класс */
+.card.is-selected,
+.playing-card.is-selected,
+.s-card.is-selected,
+.sol-card.is-selected{
+  outline:3px solid #ffd75c!important;
+  outline-offset:2px!important;
+}
+
+/* iPhone ширина 390-430 */
+@media(max-width:430px){
+  .top{
+    grid-template-columns:40px auto minmax(122px,1fr)!important;
+    padding-left:8px!important;
+    padding-right:8px!important;
+  }
+
+  .homeBtn{
+    width:37px!important;
+    height:37px!important;
+    min-width:37px!important;
+  }
+
+  #modeBadge, .badge{
+    font-size:12px!important;
+    padding:6px 12px!important;
+  }
+
+  .stats{
+    font-size:18px!important;
+    gap:3px!important;
+  }
+
+  .toolbar{
+    gap:5px!important;
+    padding-left:8px!important;
+    padding-right:8px!important;
+  }
+
+  .toolbar button{
+    height:35px!important;
+    min-height:35px!important;
+    font-size:11.5px!important;
+    border-radius:14px!important;
+  }
+
+  :root{
+    --ios-card-w: min(50px, calc((100vw - 24px) / 7));
+    --ios-card-h: calc(var(--ios-card-w) * 1.43);
+    --ios-step: 33px;
+  }
+}
+
+/* маленькая высота */
+@media(max-height:760px){
+  .top{
+    min-height:38px!important;
+    padding-top:calc(env(safe-area-inset-top) + 2px)!important;
+  }
+
+  .homeBtn{
+    width:35px!important;
+    height:35px!important;
+    min-width:35px!important;
+  }
+
+  #modeBadge, .badge{
+    font-size:11.5px!important;
+    padding:5px 10px!important;
+  }
+
+  .stats{
+    font-size:16px!important;
+  }
+
+  .toolbar button{
+    height:32px!important;
+    min-height:32px!important;
+    font-size:10.5px!important;
+  }
+
+  .board, #board, .game-board, .solitaire-board, .table, #table{
+    height:calc(100dvh - 88px - env(safe-area-inset-top))!important;
+    min-height:calc(100dvh - 88px - env(safe-area-inset-top))!important;
+  }
+
+  :root{
+    --ios-card-w: min(46px, calc((100vw - 24px) / 7));
+    --ios-card-h: calc(var(--ios-card-w) * 1.43);
+    --ios-step: 29px;
+  }
+}
+
+@media(max-width:430px){
+  #app{
+    grid-template-rows:38px 39px 1fr 27px;
+    gap:6px;
+    padding-left:8px;
+    padding-right:8px;
+  }
+  .top{
+    grid-template-columns:38px 74px 1fr;
+    gap:6px;
+  }
+  .homeBtn{
+    width:36px!important;
+    height:36px!important;
+    min-width:36px!important;
+    font-size:22px!important;
+  }
+  #modeBadge{
+    font-size:12px!important;
+    padding:6px 12px!important;
+  }
+  .stats{
+    font-size:17px!important;
+    gap:4px!important;
+  }
+  .toolbar{
+    grid-template-columns:1.05fr 1fr .5fr .5fr .78fr;
+    gap:5px;
+  }
+  .toolbar button{
+    height:39px;
+    font-size:12px;
+    border-radius:14px;
+  }
+  :root{
+    --cw: min(51px, calc((100vw - 28px) / 7));
+    --ch: calc(var(--cw) * 1.43);
+    --step: 32px;
+  }
+  .upper{
+    grid-template-columns:var(--cw) calc(var(--cw) * 1.85) 1fr calc(var(--cw) * 4 + 15px);
+    gap:5px;
+  }
+}
+@media(max-width:390px){
+  :root{
+    --cw: min(49px, calc((100vw - 26px) / 7));
+    --ch: calc(var(--cw) * 1.43);
+    --step: 30px;
+  }
+  #app{padding-left:7px;padding-right:7px}
+  .stats{font-size:16px!important}
+  .toolbar button{font-size:11.5px}
+}
+@media(max-height:760px){
+  #app{
+    grid-template-rows:36px 35px 1fr 25px;
+    gap:5px;
+    padding-top:calc(env(safe-area-inset-top) + 4px);
+  }
+  .toolbar button{height:35px;font-size:11px}
+  .homeBtn{width:34px!important;height:34px!important;min-width:34px!important}
+  #modeBadge{font-size:11px!important;padding:5px 10px!important}
+  .stats{font-size:15px!important}
+  :root{
+    --cw: min(47px, calc((100vw - 26px) / 7));
+    --ch: calc(var(--cw) * 1.43);
+    --step: 28px;
+  }
+}

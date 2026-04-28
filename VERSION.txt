@@ -1,0 +1,2 @@
+V8.5 CAREFUL FIX
+Solitaire CSS rebuilt cleanly for actual HTML structure: top/header, toolbar, upper row, tableau and card sizes are controlled exactly.
